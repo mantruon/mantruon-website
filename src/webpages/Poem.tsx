@@ -1489,8 +1489,9 @@ export default function Poem() {
 
     const report = useCallback((id: number, patch: Partial<LineState>) => {
         setLines(prev => {
-            const cur = prev[id]
-            const next: LineState = { reached: false, above: false, settled: false, ...cur, ...patch }
+            const cur: LineState | undefined = prev[id]
+            const base: LineState = cur ?? { reached: false, above: false, settled: false }
+            const next: LineState = { ...base, ...patch }
             if (
                 cur &&
                 cur.reached === next.reached &&
