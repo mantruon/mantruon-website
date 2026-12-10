@@ -661,11 +661,17 @@ function CoughScene({ on, mode }: { on: boolean; mode: CoughMode }) {
             // how far across the screen the farthest drops land (0.5 = the center)
             const farEnd = Math.max(w * (heavy ? 0.62 : 0.52), sx + w * 0.2)
 
+            // phones: spread across the whole width, and only below the person
+            const narrow = w < 600
+            const floor = Math.max(sy + h * 0.18, h * 0.45)
+
             for (let i = 0; i < n && shots.length < 90; i++) {
-                // sideways: from just in front of the mouth out to around the center
-                const tx = lerp(sx + w * 0.06, farEnd, Math.pow(Math.random(), 0.85))
-                // downwards: the exponent below 1 pushes most drops toward the bottom of the screen
-                const ty = lerp(sy - h * 0.03, h * 0.97, Math.pow(Math.random(), 0.4))
+                const tx = narrow
+                    ? lerp(w * 0.05, w * 0.95, Math.random())
+                    : lerp(sx + w * 0.06, farEnd, Math.pow(Math.random(), 0.85))
+                const ty = narrow
+                    ? lerp(floor, h * 0.97, Math.pow(Math.random(), 0.6))
+                    : lerp(sy - h * 0.03, h * 0.97, Math.pow(Math.random(), 0.4))
                 shots.push({
                     sx,
                     sy,
@@ -902,16 +908,15 @@ function PlaneScene({ on }: { on: boolean }) {
                     className="land"
                     d="M850 150 L985 150 L985 270 L1085 425 L1068 462 L1000 505 L960 478 L928 458 L903 462 L880 390 L858 330 L842 250 L838 195 Z"
                 />
-                <path className="route" d="M270 410 Q577 160 885 410" />
+                <path className="route" d="M240 395 Q549 103.5 858 312" />
 
-                <g transform="translate(270 410)">
+                <g transform="translate(240 395)">
                     <g className="plane-x">
-                        <g className="plane-y">
-                            <g className="plane-r">
-                                <path
-                                    className="plane-body"
-                                    d="M32 0 C28 -3 20 -4.5 8 -5 L-10 -28 L-18 -28 L-14 -5 L-30 -4 L-38 -12 L-42 -12 L-40 0 L-42 12 L-38 12 L-30 4 L-14 5 L-18 28 L-10 28 L8 5 C20 4.5 28 3 32 0 Z"
-                                />
+                        <g className="plane-d">
+                            <g className="plane-y">
+                                <g className="plane-r">
+                                    <path className="plane-body" d="…keep your existing plane path…" />
+                                </g>
                             </g>
                         </g>
                     </g>
@@ -921,19 +926,58 @@ function PlaneScene({ on }: { on: boolean }) {
     )
 }
 
-/* ---------- a knife chopping the air ---------- */
+/* ---------- a knife chopping a cucumber on a cutting board ---------- */
 
-function KnifeScene({ on }: { on: boolean }) {
+const SLICES = [0, 1, 2, 3, 4, 5, 6, 7]
+const BASE_RIGHT = 190 // right edge of the uncut base block
+const PITCH = 22 // width of one slice
+const TOP = 260 // top of the meat
+const FLOOR = 300 // top of the board
+
+export function KnifeScene({ on }: { on: boolean }) {
     return (
         <div className={`knifescene ${on ? 'on' : ''}`} aria-hidden="true">
-            <svg viewBox="-100 -250 200 440">
-                <path className="whoosh" d="M-30 -20 V70 M-22 -50 V40 M30 -20 V70" />
-                <g className="knife">
-                    <rect className="k-handle" x="-9" y="-150" width="18" height="94" rx="7" />
-                    <rect className="k-bolster" x="-13" y="-62" width="26" height="9" rx="3" />
-                    <path className="k-blade" d="M-12 -54 L12 -54 L12 92 Q-8 74 -12 30 Z" />
+            <svg viewBox="0 0 640 380">
+
+                <g className="chop-all">
+                    <rect className="kb-board" x="60" y={FLOOR} width="520" height="34" rx="9" />
+                    <circle className="kb-hole" cx="92" cy="317" r="6" />
+
+                    {/* the chef's knife (behind the meat) */}
+                    <g className="k-slide">
+                        <g className="k-rock">
+                            <path className="k-blade" d="M2 74 C44 58 118 42 192 36 L196 36 L196 90 L58 90 C40 90 18 86 2 74 Z" />
+                            <path className="k-bolster" d="M192 34 H206 V90 H192 Z" />
+                            <rect className="k-handle" x="204" y="36" width="94" height="34" rx="15" />
+                            <circle className="k-rivet" cx="226" cy="53" r="3.6" />
+                            <circle className="k-rivet" cx="251" cy="53" r="3.6" />
+                            <circle className="k-rivet" cx="276" cy="53" r="3.6" />
+                        </g>
+                    </g>
+
+                    {/* the pork: a base block plus slices that get cut off its right-hand end */}
+                    <g className="pork-base">
+                        <rect className="pork-meat" x="150" y={TOP} width="60" height="40" rx="6" />
+                        <rect className="pork-fat" x="150" y={TOP} width="60" height="11" rx="5" />
+                    </g>
+                    {SLICES.map(i => {
+                        const x = BASE_RIGHT + (7 - i) * PITCH
+                        const pivot: CSSProperties = { transformOrigin: `${x + PITCH}px ${FLOOR}px` }
+                        return (
+                            <g key={i} className={`pork-slice sl${i + 1}`} style={pivot}>
+                                <rect className="pork-meat" x={x} y={TOP} width={PITCH + 0.6} height="40" />
+                                <rect className="pork-fat" x={x} y={TOP} width={PITCH + 0.6} height="11" />
+                                <path className="pork-grain" d={`M${x + 6} ${TOP + 18} V${FLOOR - 6} M${x + 15} ${TOP + 18} V${FLOOR - 6}`} />
+                            </g>
+                        )
+                    })}
+
+                    {/* one outline around the whole uncut loin; it shrinks each time the knife lands, so no seams show before a cut */}
+                    <g className="pork-log">
+                        <rect x="150" y={TOP} width={BASE_RIGHT - 150 + 8 * PITCH} height="40" rx="6" />
+                        <path d={`M150 ${TOP + 11} H${BASE_RIGHT + 8 * PITCH}`} />
+                    </g>
                 </g>
-                <path className="impact" d="M-30 168 L-50 160 M-12 172 L-14 186 M12 172 L16 186 M30 168 L50 160" />
             </svg>
         </div>
     )
@@ -1002,76 +1046,210 @@ function TimeScene({ on }: { on: boolean }) {
     )
 }
 
-/* ---------- water bottle spills, turns to bile, then flames ---------- */
+/* ---------- a bottle spills water that turns to gasoline and catches fire ---------- */
 
-const FLAMES = [
-    { x: 118, s: 1.4, d: 0.0 },
-    { x: 165, s: 2.0, d: 0.3 },
-    { x: 215, s: 1.6, d: 0.15 },
-    { x: 262, s: 2.4, d: 0.45 },
-    { x: 312, s: 1.8, d: 0.2 },
-    { x: 360, s: 1.3, d: 0.6 },
+type Pt = [number, number]
+
+const FIRE_AT = 9 // seconds after the scene starts when the first flames appear
+
+// the bottle, drawn lying along the x axis with its mouth at (0, 0)
+const BOTTLE_D =
+    'M0 -15 L-90 -15 C-120 -15 -135 -46 -165 -46 L-380 -46 Q-410 -46 -410 -16 L-410 16 Q-410 46 -380 46 L-165 46 C-135 46 -120 15 -90 15 L0 15 Z'
+
+// trails of liquid running out of the puddle: four curve points each, relative to the puddle's center
+const SPILL_TRAILS: [Pt, Pt, Pt, Pt][] = [
+    [[150, -10], [250, -70], [340, 50], [470, -5]],
+    [[110, -70], [170, -140], [260, -130], [330, -230]],
+    [[120, 60], [200, 120], [280, 110], [360, 200]],
+    [[-90, 75], [-150, 140], [-120, 210], [-220, 260]],
+    [[-170, 10], [-260, 40], [-300, -30], [-440, 10]],
+    [[10, 85], [-20, 170], [40, 230], [0, 330]],
 ]
 
-const TRAILS = [
-    { x: 140, d: 0.0 },
-    { x: 235, d: 0.8 },
-    { x: 320, d: 1.5 },
-    { x: 190, d: 2.0 },
-    { x: 280, d: 2.4 },
+// small droplets around the puddle: x, y, radius
+const SPILL_DROPS: [number, number, number][] = [
+    [-225, -70, 6], [235, -45, 5], [-195, 100, 4], [270, 90, 7], [60, -125, 4], [-70, -105, 5],
 ]
+
+// where flames sit on the puddle itself, relative to its center
+const PUDDLE_FLAMES: Pt[] = [[-110, -25], [-30, -45], [50, -20], [120, -35], [-70, 35], [20, 45], [100, 40]]
+
+const bez = (a: Pt, b: Pt, c: Pt, d: Pt, t: number): Pt => {
+    const u = 1 - t
+    return [
+        u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
+        u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1],
+    ]
+}
+
+// an organic puddle outline: a smooth closed curve through points at slightly different distances
+function blobPath(cx: number, cy: number, r: number) {
+    const n = 11
+    const pts: Pt[] = Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2
+        const k = r * (0.6 + 0.55 * rand(i * 3 + 5))
+        return [cx + Math.cos(a) * k * 1.35, cy + Math.sin(a) * k * 0.82] as Pt
+    })
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`
+    for (let i = 0; i < n; i++) {
+        const p0 = pts[(i + n - 1) % n]
+        const p1 = pts[i]
+        const p2 = pts[(i + 1) % n]
+        const p3 = pts[(i + 2) % n]
+        d +=
+            `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ` +
+            `${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ` +
+            `${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`
+    }
+    return d + 'Z'
+}
+
+// works out where everything goes for the current window size
+function layoutSpill(w: number, h: number) {
+    const s = Math.min(1.5, Math.max(0.5, Math.min(w / (w < h ? 560 : 1000), h / 620)))
+    const mx = Math.max(16, w * 0.035) + 384 * s // the bottle's mouth, near the top-left corner
+    const my = Math.max(14, h * 0.05) + 233 * s
+    const cx = w * 0.5 // the middle of the puddle
+    const cy = Math.max(h * 0.58, my + 120 * s)
+    const ex = cx - 70 * s // where the stream lands, and where the puddle starts to spread
+    const ey = cy - 65 * s
+    const dx = ex - mx
+    const dy = ey - my
+    const f = (n: number) => n.toFixed(1)
+
+    const stream =
+        `M${f(mx)} ${f(my)} C${f(mx + dx * 0.12)} ${f(my + dy * 0.65)} ` +
+        `${f(ex - dx * 0.1)} ${f(ey - dy * 0.35)} ${f(ex)} ${f(ey)}`
+
+    const flames: { x: number; y: number; k: number; d: number }[] = []
+    PUDDLE_FLAMES.forEach(([fx, fy], i) => {
+        flames.push({
+            x: cx + fx * s,
+            y: cy + fy * s,
+            k: s * (1.1 + rand(i + 40) * 0.7),
+            d: FIRE_AT + rand(i + 60) * 0.6,
+        })
+    })
+
+    const along = [0.25, 0.55, 0.85]
+    const trails = SPILL_TRAILS.map((t, i) => {
+        const [a, b, c, d] = t.map(p => [cx + p[0] * s, cy + p[1] * s] as Pt)
+        const path = `M${f(a[0])} ${f(a[1])} C${f(b[0])} ${f(b[1])} ${f(c[0])} ${f(c[1])} ${f(d[0])} ${f(d[1])}`
+        along.forEach((u, j) => {
+            const [x, y] = bez(a, b, c, d, u)
+            flames.push({
+                x,
+                y,
+                k: s * (0.7 + rand(i * 7 + j + 80) * 0.5),
+                d: FIRE_AT + 0.5 + u * 2.2 + rand(i + j) * 0.2, // farther along the trail, later it ignites
+            })
+        })
+        return { path, delay: 2.6 + i * 0.3 }
+    })
+
+    const drops = SPILL_DROPS.map(([x, y, r], i) => ({ x: cx + x * s, y: cy + y * s, r: r * s, d: 3.3 + i * 0.25 }))
+
+    return { s, mx, my, cx, cy, ex, ey, stream, trails, flames, drops, puddle: blobPath(cx, cy, 150 * s) }
+}
 
 function BileScene({ on }: { on: boolean }) {
+    const [vp, setVp] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }))
+
+    useEffect(() => {
+        const onResize = () => setVp({ w: window.innerWidth, h: window.innerHeight })
+        window.addEventListener('resize', onResize)
+        return () => window.removeEventListener('resize', onResize)
+    }, [])
+
+    const g = useMemo(() => layoutSpill(vp.w, vp.h), [vp.w, vp.h])
+
     return (
         <div className={`bilescene ${on ? 'on' : ''}`} aria-hidden="true">
-            <svg viewBox="0 0 620 460">
+            <svg viewBox={`0 0 ${vp.w} ${vp.h}`} preserveAspectRatio="none">
                 <defs>
-                    <linearGradient id="bileFlame" x1="0" y1="1" x2="0" y2="0">
+                    <clipPath id="spClip">
+                        <path d={BOTTLE_D} />
+                    </clipPath>
+                    <linearGradient id="spFlame" x1="0" y1="1" x2="0" y2="0">
                         <stop offset="0" stopColor="#d92f10" />
                         <stop offset="0.55" stopColor="#f58a1f" />
                         <stop offset="1" stopColor="#ffd34d" />
                     </linearGradient>
+                    <radialGradient id="spGlow">
+                        <stop offset="0" stopColor="#ff9a2e" stopOpacity="0.55" />
+                        <stop offset="1" stopColor="#ff9a2e" stopOpacity="0" />
+                    </radialGradient>
+                    <linearGradient id="spSheen" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stopColor="#ff8fd8" />
+                        <stop offset="0.35" stopColor="#8ff0ff" />
+                        <stop offset="0.7" stopColor="#fff08f" />
+                        <stop offset="1" stopColor="#b8a0ff" />
+                    </linearGradient>
                 </defs>
 
-                <path className="bs-line" d="M300 300 H620 M300 300 V322" />
-                <path className="bs-line faint" d="M30 432 H600" />
-                <rect className="bs-cap" x="540" y="287" width="28" height="13" rx="3" />
+                <ellipse className="sp-glow" cx={g.cx} cy={g.cy} rx={340 * g.s} ry={230 * g.s} fill="url(#spGlow)" />
 
-                {/* the bottle tips over, pivoting on its lower-left corner */}
-                <g transform="translate(500 300)">
-                    <g className="bile-bottle">
-                        <g transform="translate(32 0)">
-                            <path className="bile-water liq-fill" d="M-28 -4 L-28 -140 L28 -140 L28 -4 Z" />
-                            <path
-                                className="bs-bottle"
-                                d="M-32 0 L-32 -150 Q-32 -186 -12 -202 L-12 -216 L12 -216 L12 -202 Q32 -186 32 -150 L32 0 Z"
-                            />
+                <path
+                    className="sp-puddle"
+                    d={g.puddle}
+                    style={{ transformOrigin: `${g.ex.toFixed(1)}px ${g.ey.toFixed(1)}px` }}
+                />
+                <ellipse
+                    className="sp-sheen"
+                    cx={g.cx}
+                    cy={g.cy}
+                    rx={110 * g.s}
+                    ry={44 * g.s}
+                    transform={`rotate(-8 ${g.cx} ${g.cy})`}
+                    fill="url(#spSheen)"
+                />
+
+                {g.drops.map((p, i) => (
+                    <circle
+                        key={i}
+                        className="sp-drop"
+                        cx={p.x}
+                        cy={p.y}
+                        r={p.r}
+                        style={{ '--d': `${p.d}s` } as CSSProperties}
+                    />
+                ))}
+
+                {g.trails.map((t, i) => (
+                    <path
+                        key={i}
+                        className="sp-trail"
+                        pathLength={1}
+                        d={t.path}
+                        style={{ '--d': `${t.delay}s`, strokeWidth: 9 * g.s } as CSSProperties}
+                    />
+                ))}
+
+                <path className="sp-stream" pathLength={1} d={g.stream} style={{ strokeWidth: 12 * g.s }} />
+
+                {/* the bottle pivots on its mouth as it tips */}
+                <g transform={`translate(${g.mx.toFixed(1)} ${g.my.toFixed(1)}) scale(${g.s.toFixed(3)})`}>
+                    <g className="sp-tilt">
+                        <path className="sp-shadow" d={BOTTLE_D} transform="translate(10 14)" />
+                        <path className="sp-glass" d={BOTTLE_D} />
+                        <g clipPath="url(#spClip)">
+                            <rect className="sp-water" x="-404" y="-44" width="402" height="88" />
                         </g>
+                        <path className="sp-outline" d={BOTTLE_D} />
+                        <rect className="sp-lip" x="-22" y="-19" width="22" height="38" rx="5" />
+                        <path className="sp-glint" d="M-170 -30 H-370" />
                     </g>
                 </g>
 
-                <path className="stream" pathLength={1} d="M284 268 Q246 270 236 430" />
-                <ellipse className="puddle liq-fill" cx="240" cy="428" rx="150" ry="12" />
-
-                {FLAMES.map((f, i) => (
-                    <g key={i} transform={`translate(${f.x} 426) scale(${f.s})`}>
-                        <g className="flame-wrap" style={{ '--d': `${f.d}s` } as CSSProperties}>
+                {g.flames.map((fl, i) => (
+                    <g key={i} transform={`translate(${fl.x.toFixed(1)} ${fl.y.toFixed(1)}) scale(${fl.k.toFixed(2)})`}>
+                        <g className="sp-fw" style={{ '--d': `${fl.d.toFixed(2)}s` } as CSSProperties}>
                             <path
-                                className="flame"
-                                fill="url(#bileFlame)"
+                                className="sp-flame"
+                                fill="url(#spFlame)"
                                 d="M0 0 C-15 -6 -17 -26 -5 -46 C-3 -35 3 -32 6 -41 C17 -26 16 -8 0 0 Z"
                             />
                         </g>
-                    </g>
-                ))}
-
-                {TRAILS.map((t, i) => (
-                    <g key={i} transform={`translate(${t.x} 420)`}>
-                        <path
-                            className="trail"
-                            style={{ '--d': `${t.d}s` } as CSSProperties}
-                            d="M0 0 C12 -22 -12 -44 0 -66 C8 -80 -4 -92 4 -108"
-                        />
                     </g>
                 ))}
             </svg>
@@ -1397,11 +1575,9 @@ function Neurons() {
                 const near = u >= 0 ? Math.max(0, 1 - Math.abs(hx - cx[i]) / 34) : 0
                 lit[i] = Math.max(near, lit[i] - dt * 3)
                 const v = lit[i]
-                l.style.opacity = String(0.55 + 0.45 * v)
-                l.style.color = v > 0.02
-                    ? `rgb(${Math.round(lerp(44, 40, v))},${Math.round(lerp(37, 150, v))},${Math.round(lerp(23, 235, v))})`
-                    : ''
-                l.style.textShadow = v > 0.05 ? `0 0 ${8 * v}px rgba(70,170,255,${0.8 * v})` : 'none'
+                l.style.textShadow = v > 0.03
+                    ? `0 0 ${3 * v}px rgba(150,215,255,${v}), 0 0 ${12 * v}px rgba(47,155,255,${0.9 * v})`
+                    : 'none'
             })
         }
 
@@ -1666,7 +1842,7 @@ export default function Poem() {
 
                         <section className="stanza">
                             <Line className="r" mark="bandaid">a band-aid fix on a more pressing issue,</Line>
-                            <Line className="r">conveniently left out of <span className="blank" />.</Line>
+                            <Line className="r">conveniently left out of <span className="vanish">sight</span>.</Line>
                             <Line className="r sm" settle={3300}>
                                 <Dominoes text="but every night when my walls came down," />
                             </Line>

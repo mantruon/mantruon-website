@@ -930,7 +930,12 @@ p.stack {
     50% { transform: rotate(185deg); }
 }
 
-.blank { display: inline-block; width: 3rem; }
+.vanish { display: inline-block; }
+.pl.seen .vanish { animation: vanish 3.2s ease-in 1.2s both; }
+@keyframes vanish {
+    from { opacity: 1; filter: blur(0); }
+    to { opacity: 0; filter: blur(3px); }
+}
 
 /* walls coming down: letters topple like dominoes, then lie squashed */
 .dom {
@@ -965,7 +970,7 @@ p.stack {
 }
 
 /* sleepless, neurons firing: a quick thin blip darts between "neurons" and "end," */
-.nl { opacity: 0.55; white-space: pre; }
+.nl { white-space: pre; }
 
 .pl.neurons {
     display: flex;
@@ -1143,7 +1148,7 @@ p.stack {
     0% { transform: translateX(0); opacity: 0; }
     6% { opacity: 1; }
     90% { opacity: 1; }
-    100% { transform: translateX(615px); opacity: 0; }
+    100% { transform: translateX(618px); opacity: 0; }
 }
 @keyframes plane-y {
     0%, 100% { transform: translateY(0); }
@@ -1154,155 +1159,286 @@ p.stack {
     50% { transform: translateY(-125px); }
 }
 @keyframes plane-r {
-    from { transform: rotate(-39deg); }
-    to { transform: rotate(39deg); }
+    from { transform: rotate(-43deg); }
+    to { transform: rotate(34deg); }
 }
 
-/* knife chopping the air */
+.planescene.on .plane-d { animation: plane-d 12s linear both; }
+@keyframes plane-d {
+    from { transform: translateY(0); }
+    to { transform: translateY(-83px); }
+}
+
+/* ---------- 06 · knife scene: a chef's knife chops pork and vanishes into it ---------- */
 .knifescene {
-    right: 8vw;
-    top: 14vh;
-    height: 66vh;
-    aspect-ratio: 200 / 440;
+    --chop: 1.2s; /* time for one chop; everything else follows from it */
+    left: 50%;
+    top: 50%;
+    width: min(680px, 88vw);
+    aspect-ratio: 640 / 380;
+    transform: translate(-50%, -50%);
 }
 .knifescene svg { width: 100%; height: 100%; overflow: visible; }
 
-.k-handle { fill: #6b4a2b; }
-.k-bolster { fill: #8a8f96; }
+.kb-board { fill: #d4b98c; stroke: var(--text); stroke-width: 2.5; }
+.kb-hole { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+
+/* pork: pink loin with a strip of fat along the top */
+.pork-meat { fill: #e79a94; stroke: var(--text); stroke-width: 2; }
+.pork-fat { fill: #f7e6d6; stroke: var(--text); stroke-width: 1.5; }
+.pork-grain { fill: none; stroke: #c9716b; stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+
+/* chef's knife */
 .k-blade { fill: #c9cfd6; stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; }
+.k-bolster { fill: #8a8f96; stroke: var(--text); stroke-width: 2; }
+.k-handle { fill: #6b4a2b; stroke: var(--text); stroke-width: 2.5; }
+.k-rivet { fill: #d8c9a8; }
+.pork-base .pork-meat, .pork-base .pork-fat { stroke: none; }
+.pork-slice .pork-meat, .pork-slice .pork-fat, .pork-slice .pork-grain { stroke-opacity: 0; }
+.pork-log { transform-box: fill-box; transform-origin: 0 50%; }
+.pork-log rect { fill: none; stroke: var(--text); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.pork-log path { fill: none; stroke: var(--text); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.k-slide { transform: translate(281px, 300px) scale(1.15) translate(0px, -90px); }
+.k-rock { transform-origin: 34px 90px; }
+.pork-slice { transform-origin: 0 0; }
 
-.knife { transform-origin: 0 -100px; }
-.knifescene.on .knife { animation: chop 1.6s linear infinite; }
+/* motion: one cycle = 8 chops and a breath, running only while the scene is on */
+.knifescene.on .chop-all { animation: chop-fade calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .k-slide { animation: k-feed calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .k-rock { animation: k-chop var(--chop) linear infinite; }
 
-@keyframes chop {
-    0% { transform: translateY(0) rotate(-8deg); animation-timing-function: ease-out; }
-    34% { transform: translateY(-46px) rotate(-18deg); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5); }
-    48% { transform: translateY(64px) rotate(3deg); animation-timing-function: ease-out; }
-    56% { transform: translateY(50px) rotate(1deg); animation-timing-function: ease-in-out; }
-    100% { transform: translateY(0) rotate(-8deg); }
+@keyframes chop-fade {
+    0%   { opacity: 0; }
+    5%   { opacity: 1; }
+    94%  { opacity: 1; }
+    100% { opacity: 0; }
+}
+/* rocking chop: heel lifts with the belly on the board, hangs, drops into the meat */
+@keyframes k-chop {
+    0%   { transform: rotate(0deg); animation-timing-function: ease-out; }
+    30%  { transform: rotate(-30deg); }
+    62%  { transform: rotate(-30deg); animation-timing-function: cubic-bezier(.6,0,1,.6); }
+    84%  { transform: rotate(0deg); }
+    100% { transform: rotate(0deg); }
 }
 
-.impact, .whoosh {
-    fill: none;
-    stroke: var(--text);
-    stroke-linecap: round;
-    opacity: 0;
-}
-.impact { stroke-width: 3; }
-.whoosh { stroke-width: 2; }
-.knifescene.on .impact { animation: impact 1.6s linear infinite; }
-.knifescene.on .whoosh { animation: whoosh 1.6s linear infinite; }
-
-@keyframes impact {
-    0%, 46% { opacity: 0; }
-    50% { opacity: 0.8; }
-    64%, 100% { opacity: 0; }
-}
-@keyframes whoosh {
-    0%, 30% { opacity: 0; }
-    40% { opacity: 0.5; }
-    48%, 100% { opacity: 0; }
-}
-
-/* water bottle: water, then bile, then flames */
-.bilescene {
-    right: 0;
-    bottom: 0;
-    width: min(620px, 100vw);
-    aspect-ratio: 620 / 460;
-}
-.bilescene svg { width: 100%; height: 100%; overflow: visible; }
-
-.bs-line { fill: none; stroke: var(--text); stroke-width: 5; stroke-linecap: round; opacity: 0.35; }
-.bs-line.faint { stroke-width: 3; opacity: 0.15; }
-.bs-cap { fill: var(--text); opacity: 0.4; }
-.bs-bottle {
-    fill: rgba(255, 255, 255, 0.18);
-    stroke: var(--text);
-    stroke-width: 3;
-    stroke-linejoin: round;
-    opacity: 0.6;
+@keyframes k-feed {
+    0% { transform: translate(281px, 300px) scale(1.15) translate(0px, -90px); }
+    0.444% { transform: translate(281px, 300px) scale(1.15) translate(0px, -90px); animation-timing-function: ease-in-out; }
+    3.333% { transform: translate(229px, 300px) scale(1.15) translate(0px, -90px); }
+    11.556% { transform: translate(229px, 300px) scale(1.15) translate(0px, -90px); animation-timing-function: ease-in-out; }
+    14.444% { transform: translate(207px, 300px) scale(1.15) translate(0px, -90px); }
+    22.667% { transform: translate(207px, 300px) scale(1.15) translate(0px, -90px); animation-timing-function: ease-in-out; }
+    25.556% { transform: translate(185px, 300px) scale(1.15) translate(0px, -90px); }
+    33.778% { transform: translate(185px, 300px) scale(1.15) translate(0px, -90px); animation-timing-function: ease-in-out; }
+    36.667% { transform: translate(163px, 300px) scale(1.15) translate(0px, -90px); }
+    44.889% { transform: translate(163px, 300px) scale(1.15) translate(0px, -90px); animation-timing-function: ease-in-out; }
+    47.778% { transform: translate(141px, 300px) scale(1.15) translate(0px, -90px); }
+    56.0% { transform: translate(141px, 300px) scale(1.15) translate(0px, -90px); animation-timing-function: ease-in-out; }
+    58.889% { transform: translate(119px, 300px) scale(1.15) translate(0px, -90px); }
+    67.111% { transform: translate(119px, 300px) scale(1.15) translate(0px, -90px); animation-timing-function: ease-in-out; }
+    70.0% { transform: translate(97px, 300px) scale(1.15) translate(0px, -90px); }
+    78.222% { transform: translate(97px, 300px) scale(1.15) translate(0px, -90px); animation-timing-function: ease-in-out; }
+    81.111% { transform: translate(75px, 300px) scale(1.15) translate(0px, -90px); }
+    100% { transform: translate(75px, 300px) scale(1.15) translate(0px, -90px); }
 }
 
-.liq-fill { fill: #7db7da; opacity: 0.8; }
-.bile-water { transform-box: fill-box; transform-origin: 50% 100%; }
-.bile-bottle { transform-origin: 0 0; }
+@keyframes sl-fall1 {
+    0%, 9.333% { transform: translate(0px, 0) rotate(0deg); animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+    14.0% { transform: translate(112px, 0) rotate(83deg); animation-timing-function: ease-out; }
+    16.222%, 94% { transform: translate(112px, 0) rotate(78deg); }
+    100% { transform: translate(0px, 0) rotate(0deg); }
+}
 
-.stream {
+@keyframes sl-fall2 {
+    0%, 20.444% { transform: translate(0px, 0) rotate(0deg); animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+    25.111% { transform: translate(96px, 0) rotate(61deg); animation-timing-function: ease-out; }
+    27.333%, 94% { transform: translate(96px, 0) rotate(56deg); }
+    100% { transform: translate(0px, 0) rotate(0deg); }
+}
+
+@keyframes sl-fall3 {
+    0%, 31.556% { transform: translate(0px, 0) rotate(0deg); animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+    36.222% { transform: translate(80px, 0) rotate(55deg); animation-timing-function: ease-out; }
+    38.444%, 94% { transform: translate(80px, 0) rotate(50deg); }
+    100% { transform: translate(0px, 0) rotate(0deg); }
+}
+
+@keyframes sl-fall4 {
+    0%, 42.667% { transform: translate(0px, 0) rotate(0deg); animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+    47.333% { transform: translate(64px, 0) rotate(51deg); animation-timing-function: ease-out; }
+    49.556%, 94% { transform: translate(64px, 0) rotate(46deg); }
+    100% { transform: translate(0px, 0) rotate(0deg); }
+}
+
+@keyframes sl-fall5 {
+    0%, 53.778% { transform: translate(0px, 0) rotate(0deg); animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+    58.444% { transform: translate(48px, 0) rotate(49deg); animation-timing-function: ease-out; }
+    60.667%, 94% { transform: translate(48px, 0) rotate(44deg); }
+    100% { transform: translate(0px, 0) rotate(0deg); }
+}
+
+@keyframes sl-fall6 {
+    0%, 64.889% { transform: translate(0px, 0) rotate(0deg); animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+    69.556% { transform: translate(32px, 0) rotate(47deg); animation-timing-function: ease-out; }
+    71.778%, 94% { transform: translate(32px, 0) rotate(42deg); }
+    100% { transform: translate(0px, 0) rotate(0deg); }
+}
+
+@keyframes sl-fall7 {
+    0%, 76.0% { transform: translate(0px, 0) rotate(0deg); animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+    80.667% { transform: translate(16px, 0) rotate(47deg); animation-timing-function: ease-out; }
+    82.889%, 94% { transform: translate(16px, 0) rotate(42deg); }
+    100% { transform: translate(0px, 0) rotate(0deg); }
+}
+
+@keyframes sl-fall8 {
+    0%, 87.111% { transform: translate(0px, 0) rotate(0deg); animation-timing-function: cubic-bezier(.5,0,.9,.55); }
+    91.778% { transform: translate(0px, 0) rotate(47deg); animation-timing-function: ease-out; }
+    94.0%, 94% { transform: translate(0px, 0) rotate(42deg); }
+    100% { transform: translate(0px, 0) rotate(0deg); }
+}
+
+.knifescene.on .pork-slice.sl1 { animation: sl-fall1 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl2 { animation: sl-fall2 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl3 { animation: sl-fall3 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl4 { animation: sl-fall4 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl5 { animation: sl-fall5 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl6 { animation: sl-fall6 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl7 { animation: sl-fall7 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl8 { animation: sl-fall8 calc(var(--chop) * 9) linear infinite; }
+
+@keyframes pork-log {
+    0% { transform: scaleX(1); }
+    9.333% { transform: scaleX(1.0000); }
+    9.334% { transform: scaleX(0.8981); }
+    20.444% { transform: scaleX(0.8981); }
+    20.445% { transform: scaleX(0.7963); }
+    31.556% { transform: scaleX(0.7963); }
+    31.557000000000002% { transform: scaleX(0.6944); }
+    42.667% { transform: scaleX(0.6944); }
+    42.668% { transform: scaleX(0.5926); }
+    53.778% { transform: scaleX(0.5926); }
+    53.778999999999996% { transform: scaleX(0.4907); }
+    64.889% { transform: scaleX(0.4907); }
+    64.89% { transform: scaleX(0.3889); }
+    76.0% { transform: scaleX(0.3889); }
+    76.001% { transform: scaleX(0.2870); }
+    87.111% { transform: scaleX(0.2870); }
+    87.11200000000001% { transform: scaleX(0.1852); }
+    100% { transform: scaleX(0.1852); }
+}
+
+@keyframes sl-edge1 { 0%, 9.333% { stroke-opacity: 0; } 9.334%, 100% { stroke-opacity: 1; } }
+
+@keyframes sl-edge2 { 0%, 20.444% { stroke-opacity: 0; } 20.445%, 100% { stroke-opacity: 1; } }
+
+@keyframes sl-edge3 { 0%, 31.556% { stroke-opacity: 0; } 31.557000000000002%, 100% { stroke-opacity: 1; } }
+
+@keyframes sl-edge4 { 0%, 42.667% { stroke-opacity: 0; } 42.668%, 100% { stroke-opacity: 1; } }
+
+@keyframes sl-edge5 { 0%, 53.778% { stroke-opacity: 0; } 53.778999999999996%, 100% { stroke-opacity: 1; } }
+
+@keyframes sl-edge6 { 0%, 64.889% { stroke-opacity: 0; } 64.89%, 100% { stroke-opacity: 1; } }
+
+@keyframes sl-edge7 { 0%, 76.0% { stroke-opacity: 0; } 76.001%, 100% { stroke-opacity: 1; } }
+
+@keyframes sl-edge8 { 0%, 87.111% { stroke-opacity: 0; } 87.11200000000001%, 100% { stroke-opacity: 1; } }
+
+.knifescene.on .pork-slice.sl1 > * { animation: sl-edge1 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl2 > * { animation: sl-edge2 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl3 > * { animation: sl-edge3 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl4 > * { animation: sl-edge4 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl5 > * { animation: sl-edge5 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl6 > * { animation: sl-edge6 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl7 > * { animation: sl-edge7 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-slice.sl8 > * { animation: sl-edge8 calc(var(--chop) * 9) linear infinite; }
+.knifescene.on .pork-log { animation: pork-log calc(var(--chop) * 9) linear infinite; }
+
+/* bottle spills water that turns to gasoline, then catches fire */
+.bilescene { inset: 0; }
+.bilescene svg { display: block; width: 100%; height: 100%; }
+
+/* the bottle */
+.sp-tilt { transform-origin: 0 0; transform: rotate(6deg); }
+.sp-shadow { fill: rgba(44, 37, 23, 0.12); }
+.sp-glass { fill: rgba(255, 255, 255, 0.35); }
+.sp-water { fill: #7db7da; opacity: 0.85; transform-origin: 0 0; }
+.sp-outline { fill: none; stroke: var(--text); stroke-width: 3; stroke-linejoin: round; opacity: 0.55; }
+.sp-lip { fill: #b9b2a3; stroke: var(--text); stroke-width: 2; opacity: 0.6; }
+.sp-glint { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; opacity: 0.55; }
+
+.bilescene.on .sp-tilt { animation: sp-tilt 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.5s both; }
+.bilescene.on .sp-water { animation: sp-drain 3.4s ease-in 1.7s both; }
+
+@keyframes sp-tilt {
+    from { transform: rotate(6deg); }
+    to { transform: rotate(28deg); }
+}
+@keyframes sp-drain { to { transform: scaleX(0); } }
+
+/* the stream, the puddle, the droplets, and the trails all start as water */
+.sp-stream, .sp-trail {
     fill: none;
     stroke: #7db7da;
-    stroke-width: 9;
     stroke-linecap: round;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    opacity: 0.8;
+    opacity: 0;
+}
+.sp-puddle { fill: #7db7da; opacity: 0.85; transform: scale(0.04); }
+.sp-drop { fill: #7db7da; opacity: 0.85; transform: scale(0); transform-box: fill-box; transform-origin: center; }
+
+.bilescene.on .sp-stream {
+    animation: sp-draw 1.1s ease-out 1.5s both, sp-fade 1s ease-in 5s forwards;
+}
+.bilescene.on .sp-puddle {
+    animation: sp-grow 3.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.9s both, sp-gas-fill 2.8s ease-in-out 6.2s both;
+}
+.bilescene.on .sp-drop {
+    animation: sp-pop 0.5s ease-out var(--d) both, sp-gas-fill 2.8s ease-in-out 6.2s both;
+}
+.bilescene.on .sp-trail {
+    animation: sp-draw 1.7s ease-out var(--d) both, sp-gas-stroke 2.8s ease-in-out 6.2s both;
 }
 
-.puddle {
-    transform-box: fill-box;
-    transform-origin: center;
-    transform: scale(0.05, 0.4);
+@keyframes sp-draw {
+    0% { stroke-dashoffset: 1; opacity: 0; }
+    1% { stroke-dashoffset: 1; opacity: 0.85; }
+    100% { stroke-dashoffset: 0; opacity: 0.85; }
 }
+@keyframes sp-fade { to { opacity: 0; } }
+@keyframes sp-grow { to { transform: scale(1); } }
+@keyframes sp-pop { to { transform: scale(1); } }
 
-.bilescene.on .bile-bottle { animation: tip2 1.7s cubic-bezier(0.5, 0, 0.8, 0.7) 0.6s both; }
-.bilescene.on .bile-water {
-    animation: drain 3.6s ease-in 1.6s both, liq-fill 3.5s ease-in-out 3.5s both;
-}
-.bilescene.on .stream {
-    animation:
-            stream-draw 0.9s ease-out 2s both,
-            stream-out 1.2s ease-in 6.4s both,
-            liq-stroke 3.5s ease-in-out 3.5s both;
-}
-.bilescene.on .puddle {
-    animation: puddle-grow 3.6s ease-out 2.6s both, liq-fill 3.5s ease-in-out 3.5s both;
-}
+/* water turns to gasoline */
+@keyframes sp-gas-fill { to { fill: #d9a21b; } }
+@keyframes sp-gas-stroke { to { stroke: #d9a21b; } }
 
-@keyframes tip2 {
-    0% { transform: rotate(0deg); }
-    18% { transform: rotate(3deg); }
-    100% { transform: rotate(-90deg); }
-}
-@keyframes drain { to { transform: scaleY(0); } }
-@keyframes stream-draw { to { stroke-dashoffset: 0; } }
-@keyframes stream-out { from { opacity: 0.8; } to { opacity: 0; } }
-@keyframes puddle-grow { to { transform: scale(1, 1); } }
-@keyframes liq-fill { to { fill: #c4a626; } }
-@keyframes liq-stroke { to { stroke: #c4a626; } }
+/* a faint rainbow sheen on the gasoline */
+.sp-sheen { opacity: 0; }
+.bilescene.on .sp-sheen { animation: sp-sheen-in 2.5s ease 7.4s both; }
+@keyframes sp-sheen-in { to { opacity: 0.4; } }
 
-/* flames, then trails of flame rising off the bile */
-.flame-wrap { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
-.flame { transform-box: fill-box; transform-origin: 50% 100%; }
+/* then it catches fire: flames spread outward along the trails */
+.sp-glow { opacity: 0; }
+.bilescene.on .sp-glow { animation: sp-glow-in 2.4s ease-out 9.2s both; }
+@keyframes sp-glow-in { to { opacity: 1; } }
 
-.bilescene.on .flame-wrap { animation: flame-in 1.8s ease-out calc(8.2s + var(--d)) both; }
-.bilescene.on .flame { animation: flicker 0.9s ease-in-out calc(8.2s + var(--d)) infinite; }
+.sp-fw { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.sp-flame { transform-box: fill-box; transform-origin: 50% 100%; }
+.bilescene.on .sp-fw { animation: sp-ignite 1.2s ease-out var(--d) both; }
+.bilescene.on .sp-flame { animation: sp-flicker 0.9s ease-in-out var(--d) infinite; }
 
-@keyframes flame-in {
+@keyframes sp-ignite {
     from { opacity: 0; transform: scale(0.2, 0); }
     to { opacity: 1; transform: scale(1, 1); }
 }
-@keyframes flicker {
+@keyframes sp-flicker {
     0%, 100% { transform: scale(1, 1) skewX(0deg); }
     25% { transform: scale(0.92, 1.08) skewX(4deg); }
     50% { transform: scale(1.05, 0.93) skewX(-3deg); }
     75% { transform: scale(0.96, 1.1) skewX(3deg); }
-}
-
-.trail {
-    fill: none;
-    stroke: #f58a1f;
-    stroke-width: 5;
-    stroke-linecap: round;
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-}
-.bilescene.on .trail { animation: trail 2.6s ease-out calc(9s + var(--d)) infinite; }
-
-@keyframes trail {
-    0% { opacity: 0; transform: translateY(0) scaleY(0.6); }
-    20% { opacity: 0.75; }
-    100% { opacity: 0; transform: translateY(-70px) scaleY(1.2); }
 }
 
 /* "and on" streaking past while "thoughts racing on," finishes */
@@ -1718,6 +1854,27 @@ p.stack {
     h2 {
         font-size: 1.2rem;
     }
+    @media (max-width: 600px) {
+        .tide, .ocean-stage { height: 100svh; }
+        .tide.ocean { transform: translateY(46%); }
+        .swell { height: 10vh; }
+        .tide.ocean .s1 { transform: scaleY(2.2); }
+        .tide.ocean .s2 { transform: scaleY(1.7); }
+        .tide.ocean .s3 { transform: scaleY(2.8); }
+    }
+    .ocean-line {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: baseline;
+        gap: 0.1em 0.35em;
+    }
+    .ocean-line .stack, .ocean-line .under { display: contents; }
+    .swim { order: 0; flex: 0 0 100%; text-align: center; margin-bottom: 0.4rem; }
+    .o1 { order: 1; flex: 0 0 100%; text-align: center; }
+    .o2 { order: 2; }
+    .o3 { order: 3; }
+    .o4 { order: 4; }
 }
 
 /* ----- Small mobile ----- */
@@ -1736,8 +1893,11 @@ p.stack {
     }
 
     .hamburger {
-        display: flex;
+        color: var(--text);
+        -webkit-tap-highlight-color: transparent;
     }
+    .hamburger:focus { outline: none; }
+    .hamburger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     .mobile-menu {
         display: flex;
@@ -1894,12 +2054,22 @@ p.stack {
     .pl { font-size: 1rem; }
     .dl { font-size: 1rem; }
     .pl.sm { font-size: 0.8rem; }
-    .pl.sever { font-size: 0.85rem; }
+    .pl.sever { display: block; }
+    .sv-pad, .sv-gap { display: none; }
+    .sv-a, .sv-b {
+        display: block;
+        width: max-content;
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+        transition: left 1.7s cubic-bezier(0.7, 0, 0.2, 1) 1.3s,
+        transform 1.7s cubic-bezier(0.7, 0, 0.2, 1) 1.3s;
+    }
+    .pl.seen .sv-a { left: 0; transform: none; }
+    .pl.seen .sv-b { left: 100%; transform: translateX(-100%); }
     .rig { bottom: 28vh; }
-    .cough-fig { height: 40vh; left: 0; }
+    .cough-fig { height: 30vh; left: -4vw; bottom: auto; top: 9vh; }
     .pillscene { width: 100vw; }
-    .bilescene { width: 100vw; }
-    .knifescene { right: 2vw; height: 46vh; }
     .clock { left: 4vw; top: 10vh; width: 28vw; }
 }
 
@@ -1937,5 +2107,10 @@ p.stack {
     .py { transform: translateY(var(--ty)); }
     .pr { transform: rotate(var(--rot)); }
     .o1, .o2, .o3, .o4, .swim { opacity: 1 !important; }
-    .nl { opacity: 1 !important; }
+    .vanish { animation: none !important; opacity: 0.3; }
+}
+
+@media (max-width: 480px) and (prefers-reduced-motion: reduce) {
+    .sv-a { left: 0 !important; transform: none !important; }
+    .sv-b { left: 100% !important; transform: translateX(-100%) !important; }
 }
