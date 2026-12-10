@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import { essays } from '../data/writing'
 import type { Essay } from '../data/writing'
 
 export default function Writing() {
+    const navigate = useNavigate()
     const [selected, setSelected] = useState<Essay | null>(null)
     const [markdown, setMarkdown] = useState<string>('')
     const [activeCategory, setActiveCategory] = useState<string>('All')
@@ -13,6 +15,22 @@ export default function Writing() {
     const filtered = activeCategory === 'All'
         ? essays
         : essays.filter(e => e.category === activeCategory)
+
+    useEffect(() => {
+        if (selected) {
+            fetch(`/writing/${selected.slug}.md`)
+                .then(res => res.text())
+                .then(text => setMarkdown(text))
+        }
+    }, [selected])
+
+    const openEssay = (essay: Essay) => {
+        if (essay.href) {
+            navigate(essay.href)
+        } else {
+            setSelected(essay)
+        }
+    }
 
     if (selected) {
         return (
@@ -45,7 +63,6 @@ export default function Writing() {
         <main>
             <h1>Writing</h1>
 
-            {/* Category filter */}
             <div className="category-filters">
                 {categories.map(cat => (
                     <button
@@ -60,12 +77,7 @@ export default function Writing() {
 
             <div className="essay-list">
                 {filtered.map(essay => (
-                    <div key={essay.slug} className="essay-card" onClick={() => {
-                        setSelected(essay)
-                        fetch(`/writing/${essay.slug}.md`)
-                            .then(res => res.text())
-                            .then(text => setMarkdown(text))
-                    }}>
+                    <div key={essay.slug} className="essay-card" onClick={() => openEssay(essay)}>
                         {essay.image && (
                             <img
                                 src={essay.image}

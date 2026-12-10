@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
-import { PenLine, Camera, Code2, Menu, X } from 'lucide-react'
+import { PenLine, Camera, Code2, Feather, Menu, X } from 'lucide-react'
+
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false)

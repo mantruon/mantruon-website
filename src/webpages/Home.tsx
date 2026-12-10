@@ -33,7 +33,7 @@ export default function Home() {
                     <div className="card-icon">✏️</div>
                     <h2>Writing</h2>
                     <p>Essays and reflections on where life intersects.</p>
-                    <span className="card-link">Read More →</span>
+                    <span className="card-link">Read More (Under Construction) →</span>
                 </Link>
 
                 <Link to="/projects" className="card">
@@ -47,7 +47,7 @@ export default function Home() {
                     <div className="card-icon">📷</div>
                     <h2>Photography</h2>
                     <p>Capturing moments and landscapes through the lens of my camera.</p>
-                    <span className="card-link">View Gallery →</span>
+                    <span className="card-link">View Gallery (Under Construction) →</span>
                 </Link>
             </section>
         </main>
