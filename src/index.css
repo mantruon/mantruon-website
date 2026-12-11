@@ -1377,7 +1377,7 @@ p.stack {
 @keyframes sp-drain { to { transform: scaleX(0); } }
 
 /* the stream, the puddle, the droplets, and the trails all start as water */
-.sp-stream, .sp-trail {
+.sp-stream {
     fill: none;
     stroke: #7db7da;
     stroke-linecap: round;
@@ -1385,20 +1385,18 @@ p.stack {
     stroke-dashoffset: 1;
     opacity: 0;
 }
-.sp-puddle { fill: #7db7da; opacity: 0.85; transform: scale(0.04); }
+.sp-puddle { fill: #7db7da; opacity: 0; transform: scale(0.04); }
 .sp-drop { fill: #7db7da; opacity: 0.85; transform: scale(0); transform-box: fill-box; transform-origin: center; }
 
 .bilescene.on .sp-stream {
     animation: sp-draw 1.1s ease-out 1.5s both, sp-fade 1s ease-in 5s forwards;
 }
+
 .bilescene.on .sp-puddle {
-    animation: sp-grow 3.6s cubic-bezier(0.2, 0.7, 0.2, 1) 1.9s both, sp-gas-fill 2.8s ease-in-out 6.2s both;
+    animation: sp-grow 3.6s cubic-bezier(0.2, 0.7, 0.2, 1) 2.5s both, sp-gas-fill 2.8s ease-in-out 6.2s both;
 }
 .bilescene.on .sp-drop {
     animation: sp-pop 0.5s ease-out var(--d) both, sp-gas-fill 2.8s ease-in-out 6.2s both;
-}
-.bilescene.on .sp-trail {
-    animation: sp-draw 1.7s ease-out var(--d) both, sp-gas-stroke 2.8s ease-in-out 6.2s both;
 }
 
 @keyframes sp-draw {
@@ -1407,12 +1405,15 @@ p.stack {
     100% { stroke-dashoffset: 0; opacity: 0.85; }
 }
 @keyframes sp-fade { to { opacity: 0; } }
-@keyframes sp-grow { to { transform: scale(1); } }
+@keyframes sp-grow {
+    0%   { opacity: 0; transform: scale(0.04); }
+    4%   { opacity: 0.85; transform: scale(0.06); }
+    100% { opacity: 0.85; transform: scale(1); }
+}
 @keyframes sp-pop { to { transform: scale(1); } }
 
 /* water turns to gasoline */
 @keyframes sp-gas-fill { to { fill: #d9a21b; } }
-@keyframes sp-gas-stroke { to { stroke: #d9a21b; } }
 
 /* a faint rainbow sheen on the gasoline */
 .sp-sheen { opacity: 0; }
@@ -1697,7 +1698,7 @@ p.stack {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ----- poem ocean section: scroll-driven text ----- */
-.ocean {
+section.ocean {
     --p: 0;
     height: 260vh;
     position: relative;
@@ -1853,14 +1854,12 @@ p.stack {
     h2 {
         font-size: 1.2rem;
     }
-    @media (max-width: 600px) {
-        .tide, .ocean-stage { height: 100svh; }
-        .tide.ocean { transform: translateY(46%); }
-        .swell { height: 10vh; }
-        .tide.ocean .s1 { transform: scaleY(2.2); }
-        .tide.ocean .s2 { transform: scaleY(1.7); }
-        .tide.ocean .s3 { transform: scaleY(2.8); }
-    }
+    .tide, .ocean-stage { height: 100svh; }
+    .tide.ocean { transform: translateY(46%); }
+    .swell { height: 10vh; }
+    .tide.ocean .s1 { transform: scaleY(2.2); }
+    .tide.ocean .s2 { transform: scaleY(1.7); }
+    .tide.ocean .s3 { transform: scaleY(2.8); }
     .ocean-line {
         display: flex;
         flex-wrap: wrap;

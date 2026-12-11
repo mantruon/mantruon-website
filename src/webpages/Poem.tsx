@@ -1051,16 +1051,6 @@ const FIRE_AT = 9 // seconds after the scene starts when the first flames appear
 const BOTTLE_D =
     'M0 -15 L-90 -15 C-120 -15 -135 -46 -165 -46 L-380 -46 Q-410 -46 -410 -16 L-410 16 Q-410 46 -380 46 L-165 46 C-135 46 -120 15 -90 15 L0 15 Z'
 
-// trails of liquid running out of the puddle: four curve points each, relative to the puddle's center
-const SPILL_TRAILS: [Pt, Pt, Pt, Pt][] = [
-    [[150, -10], [250, -70], [340, 50], [470, -5]],
-    [[110, -70], [170, -140], [260, -130], [330, -230]],
-    [[120, 60], [200, 120], [280, 110], [360, 200]],
-    [[-90, 75], [-150, 140], [-120, 210], [-220, 260]],
-    [[-170, 10], [-260, 40], [-300, -30], [-440, 10]],
-    [[10, 85], [-20, 170], [40, 230], [0, 330]],
-]
-
 // small droplets around the puddle: x, y, radius
 const SPILL_DROPS: [number, number, number][] = [
     [-225, -70, 6], [235, -45, 5], [-195, 100, 4], [270, 90, 7], [60, -125, 4], [-70, -105, 5],
@@ -1068,14 +1058,6 @@ const SPILL_DROPS: [number, number, number][] = [
 
 // where flames sit on the puddle itself, relative to its center
 const PUDDLE_FLAMES: Pt[] = [[-110, -25], [-30, -45], [50, -20], [120, -35], [-70, 35], [20, 45], [100, 40]]
-
-const bez = (a: Pt, b: Pt, c: Pt, d: Pt, t: number): Pt => {
-    const u = 1 - t
-    return [
-        u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
-        u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1],
-    ]
-}
 
 // an organic puddle outline: a smooth closed curve through points at slightly different distances
 function blobPath(cx: number, cy: number, r: number) {
@@ -1126,25 +1108,9 @@ function layoutSpill(w: number, h: number) {
         })
     })
 
-    const along = [0.25, 0.55, 0.85]
-    const trails = SPILL_TRAILS.map((t, i) => {
-        const [a, b, c, d] = t.map(p => [cx + p[0] * s, cy + p[1] * s] as Pt)
-        const path = `M${f(a[0])} ${f(a[1])} C${f(b[0])} ${f(b[1])} ${f(c[0])} ${f(c[1])} ${f(d[0])} ${f(d[1])}`
-        along.forEach((u, j) => {
-            const [x, y] = bez(a, b, c, d, u)
-            flames.push({
-                x,
-                y,
-                k: s * (0.7 + rand(i * 7 + j + 80) * 0.5),
-                d: FIRE_AT + 0.5 + u * 2.2 + rand(i + j) * 0.2, // farther along the trail, later it ignites
-            })
-        })
-        return { path, delay: 2.6 + i * 0.3 }
-    })
-
     const drops = SPILL_DROPS.map(([x, y, r], i) => ({ x: cx + x * s, y: cy + y * s, r: r * s, d: 3.3 + i * 0.25 }))
 
-    return { s, mx, my, cx, cy, ex, ey, stream, trails, flames, drops, puddle: blobPath(cx, cy, 150 * s) }
+    return { s, mx, my, cx, cy, ex, ey, stream, flames, drops, puddle: blobPath(cx, cy, 150 * s) }
 }
 
 function BileScene({ on }: { on: boolean }) {
@@ -1207,16 +1173,6 @@ function BileScene({ on }: { on: boolean }) {
                         cy={p.y}
                         r={p.r}
                         style={{ '--d': `${p.d}s` } as CSSProperties}
-                    />
-                ))}
-
-                {g.trails.map((t, i) => (
-                    <path
-                        key={i}
-                        className="sp-trail"
-                        pathLength={1}
-                        d={t.path}
-                        style={{ '--d': `${t.delay}s`, strokeWidth: 9 * g.s } as CSSProperties}
                     />
                 ))}
 
