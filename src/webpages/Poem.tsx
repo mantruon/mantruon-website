@@ -898,16 +898,8 @@ function PlaneScene({ on }: { on: boolean }) {
     return (
         <div className={`planescene ${on ? 'on' : ''}`} aria-hidden="true">
             <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid meet">
-                {/* Vietnam */}
-                <path
-                    className="land"
-                    d="M190 170 L235 160 L262 185 L240 215 L205 235 L225 270 L200 300 L215 340 L245 375 L262 420 L250 470 L225 510 L215 560 L185 610 L150 625 L140 585 L165 545 L175 500 L165 455 L185 410 L160 370 L150 320 L160 270 L150 225 Z"
-                />
-                {/* California */}
-                <path
-                    className="land"
-                    d="M850 150 L985 150 L985 270 L1085 425 L1068 462 L1000 505 L960 478 L928 458 L903 462 L880 390 L858 330 L842 250 L838 195 Z"
-                />
+                <path className="land" d="M190 170 L235 160 L262 185 L240 215 L205 235 L225 270 L200 300 L215 340 L245 375 L262 420 L250 470 L225 510 L215 560 L185 610 L150 625 L140 585 L165 545 L175 500 L165 455 L185 410 L160 370 L150 320 L160 270 L150 225 Z" />
+                <path className="land" d="M850 150 L985 150 L985 270 L1085 425 L1068 462 L1000 505 L960 478 L928 458 L903 462 L880 390 L858 330 L842 250 L838 195 Z" />
                 <path className="route" d="M240 395 Q549 103.5 858 312" />
 
                 <g transform="translate(240 395)">
@@ -915,7 +907,10 @@ function PlaneScene({ on }: { on: boolean }) {
                         <g className="plane-d">
                             <g className="plane-y">
                                 <g className="plane-r">
-                                    <path className="plane-body" d="…keep your existing plane path…" />
+                                    <path
+                                        className="plane-body"
+                                        d="M32 0 C28 -3 20 -4.5 8 -5 L-10 -28 L-18 -28 L-14 -5 L-30 -4 L-38 -12 L-42 -12 L-40 0 L-42 12 L-38 12 L-30 4 L-14 5 L-18 28 L-10 28 L8 5 C20 4.5 28 3 32 0 Z"
+                                    />
                                 </g>
                             </g>
                         </g>

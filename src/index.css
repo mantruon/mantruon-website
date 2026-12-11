@@ -1143,6 +1143,7 @@ p.stack {
 .planescene.on .plane-x { animation: plane-x 12s linear both; }
 .planescene.on .plane-y { animation: plane-y 12s linear both; }
 .planescene.on .plane-r { animation: plane-r 12s linear both; }
+.planescene.on .plane-d { animation: plane-d 12s linear both; }
 
 @keyframes plane-x {
     0% { transform: translateX(0); opacity: 0; }
@@ -1162,8 +1163,6 @@ p.stack {
     from { transform: rotate(-43deg); }
     to { transform: rotate(34deg); }
 }
-
-.planescene.on .plane-d { animation: plane-d 12s linear both; }
 @keyframes plane-d {
     from { transform: translateY(0); }
     to { transform: translateY(-83px); }
